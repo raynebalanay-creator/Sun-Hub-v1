@@ -1,0 +1,87 @@
+-- Auto Kill and Auto Server Hop for Muscle Legends by OblivionRBLX
+
+local Player = game.Players.LocalPlayer
+local UserInputService = game:GetService("UserInputService")
+local GUI = Instance.new("ScreenGui")
+local MainFrame = Instance.new("Frame")
+
+GUI.Name = "MuscleLegendsHacks"
+GUI.Parent = game.CoreGui
+
+MainFrame.Name = "MainFrame"
+MainFrame.Parent = GUI
+MainFrame.BackgroundTransparency = 1
+MainFrame.Size = UDim2.new(0, 200, 0, 50)
+MainFrame.Position = UDim2.new(0.5, -100, 0, 5)
+MainFrame.BorderSizePixel = 0
+MainFrame.Active = true
+MainFrame.Draggable = true
+
+local AutoKillToggle = Instance.new("TextButton")
+local AutoServerHopToggle = Instance.new("TextButton")
+
+AutoKillToggle.Name = "AutoKillToggle"
+AutoKillToggle.Parent = MainFrame
+AutoKillToggle.BackgroundTransparency = 1
+AutoKillToggle.Size = UDim2.new(1, 0, 0.5, 0)
+AutoKillToggle.Font = Enum.Font.SourceSans
+AutoKillToggle.FontSize = UDim.new(0, 14)
+AutoKillToggle.Text = "Auto Kill"
+AutoKillToggle.TextColor3 = Color3.new(1, 1, 1)
+AutoKillToggle.TextSize = UDim.new(0, 14)
+AutoKillToggle.TextTransparency = 1
+AutoKillToggle.TextXAlignment = Enum.TextXAlignment.Left
+
+AutoServerHopToggle.Name = "AutoServerHopToggle"
+AutoServerHopToggle.Parent = MainFrame
+AutoServerHopToggle.BackgroundTransparency = 1
+AutoServerHopToggle.Size = UDim2.new(1, 0, 0.5, 0)
+AutoServerHopToggle.Font = Enum.Font.SourceSans
+AutoServerHopToggle.FontSize = UDim.new(0, 14)
+AutoServerHopToggle.Text = "Auto Server Hop"
+AutoServerHopToggle.TextColor3 = Color3.new(1, 1, 1)
+AutoServerHopToggle.TextSize = UDim.new(0, 14)
+AutoServerHopToggle.TextTransparency = 1
+AutoServerHopToggle.TextXAlignment = Enum.TextXAlignment.Left
+
+local auto_kill = false
+local auto_server_hop = false
+
+AutoKillToggle.MouseButton1Click:Connect(function()
+    auto_kill = not auto_kill
+    if auto_kill then
+        AutoKillToggle.TextColor3 = Color3.new(0, 1, 0)
+        task.spawn(auto_kill_loop)
+    else
+        AutoKillToggle.TextColor3 = Color3.new(1, 1, 1)
+    end
+end)
+
+AutoServerHopToggle.MouseButton1Click:Connect(function()
+    auto_server_hop = not auto_server_hop
+    if auto_server_hop then
+        AutoServerHopToggle.TextColor3 = Color3.new(0, 1, 0)
+        task.spawn(auto_server_hop_loop)
+    else
+        AutoServerHopToggle.TextColor3 = Color3.new(1, 1, 1)
+    end
+end)
+
+function auto_kill_loop()
+    local RemoteEvent = game:GetService("Players").LocalPlayer.PlayerGuiwaitforchild("ChampionStatEvents"):WaitForChild("Kill")
+    while auto_kill do
+        RemoteEvent:FireServer("R1")
+        task.wait(0.1)
+    end
+end
+
+function auto_server_hop_loop()
+    local PlayersService = game:GetService("Players")
+    while auto_server_hop do
+        local target_player = PlayersService:GetPlayers()[math.random(#PlayersService:GetPlayers())]
+        local RemoteEvent = game:GetService("ReplicatedFirst").assert(target_player.Character.Humanoid, "Humanoid"):WaitForChild("PlayerKicked")
+        RemoteEvent:FireServer(target_player.UserId)
+        wait(60)
+    end
+end
+
